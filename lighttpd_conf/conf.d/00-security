@@ -1,0 +1,13 @@
+
+# add headers to all responses
+setenv.add-response-header = (
+    "X-Frame-Options"           => "DENY",
+    "X-Content-Type-Options"    => "nosniff",
+    "X-XSS-Protection"          => "1; mode=block",
+    "Referrer-Policy"           => "no-referrer-when-downgrade",
+    "Strict-Transport-Security" => "max-age=31536000; includeSubDomains",
+    "Content-Security-Policy"   => "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'"
+)
+
+# optional: disable Server header if you want to hide lighttpd version
+server.tag = "MyApp"    
