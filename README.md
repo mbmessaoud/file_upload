@@ -58,8 +58,6 @@ python/
 src/
 	meson.build
 	upload_manager.c
-build/ (build artifacts)
-builddir/ (meson builddir)
 ```
 
 See `rest-api/README.md` for the full Python / FastAPI details and API examples.
