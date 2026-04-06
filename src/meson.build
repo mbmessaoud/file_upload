@@ -7,7 +7,7 @@ microhttpd = dependency('libmicrohttpd', required : true, method : 'pkg-config')
 
 curl = dependency('libcurl', required : true, method : 'pkg-config')
 
-executable('upload_manager',
+upload_manager = executable('upload_manager',
   'upload_manager.c',
   dependencies : [microhttpd, curl],
   install : true,
@@ -15,9 +15,18 @@ executable('upload_manager',
   c_args : ['-Wall', '-Wextra']
 )
 
-# install lighttpd configuration files directly into /etc/lighttpd
-# WARNING: this will write to a system directory during "ninja install".
-# use with care; you may prefer to set -Dprefix=/ when configuring if you
-# want to respect Meson's prefix logic.
-install_subdir(meson.project_source_root() / '../lighttpd_conf',
-               install_dir : '/etc/lighttpd')
+
+test_script = meson.project_source_root() / '../tests/run_tests.sh'
+
+test_target = custom_target(
+  'run-tests',
+  output: 'run-tests',
+  command: [
+    'sh', '-c',
+    '"' + test_script + '"',
+  ],
+  depends: [
+    upload_manager,
+  ],
+  build_always_stale: true,
+)
