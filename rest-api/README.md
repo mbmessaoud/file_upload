@@ -31,13 +31,13 @@ pip install fastapi uvicorn
 Start the server (development):
 
 ```bash
-python python/auth.py
+python auth.py
 ```
 
 or with uvicorn:
 
 ```bash
-uvicorn python.auth:app --host 127.0.0.1 --port 8000
+uvicorn auth:app --host 127.0.0.1 --port 8000
 ```
 
 The API will be available at: **http://127.0.0.1:8000**
@@ -121,7 +121,7 @@ curl -X POST http://127.0.0.1:8000/api/logout -b cookies.txt
 
 ## Configuration
 
-Edit default users and settings in `python/auth.py`.
+Edit default users and settings in `auth.py`.
 
 ## Security Considerations
 
@@ -134,7 +134,7 @@ Edit default users and settings in `python/auth.py`.
 Run with Uvicorn/Gunicorn for production:
 
 ```bash
-uvicorn python.auth:app --host 0.0.0.0 --port 8000 --workers 4
+uvicorn auth:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
 ## Troubleshooting

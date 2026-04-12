@@ -113,10 +113,12 @@ TEMP_CONF="$ROOT/lighttpd_conf/lighttpd_test_$$.conf"
 # Copy config but disable errorlog/accesslog so we can override them without duplicates
 sed -e 's/^[[:space:]]*server\.errorlog[[:space:]]*=/ # &/' \
     -e 's/^[[:space:]]*accesslog\.filename[[:space:]]*=/ # &/' \
+    -e 's/^[[:space:]]*server\.port[[:space:]]*=/ # &/' \
     "$LIGHTTPD_TEST_CONF" > "$TEMP_CONF"
 
 echo "server.errorlog = \"/tmp/lighttpd_error.log\"" >> "$TEMP_CONF"
 echo "accesslog.filename = \"/tmp/lighttpd_access.log\"" >> "$TEMP_CONF"
+echo "server.port = 8090" >> "$TEMP_CONF"
 
 lighttpd -f "$TEMP_CONF" -D &
 LIGHTTPD_PID=$!

@@ -7,6 +7,15 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <syslog.h>
+#include <signal.h>
+
+/* Global flag for graceful shutdown */
+static volatile sig_atomic_t keep_running = 1;
+
+static void sig_handler(int sig) {
+    (void)sig;
+    keep_running = 0;
+}
 
 /* Callback to discard response data */
 static size_t discard_response_callback(void *ptr, size_t size, size_t nmemb, void *userdata) {
@@ -94,6 +103,22 @@ print_headers(void *cls, enum MHD_ValueKind kind, const char *key, const char *v
     (void)cls; (void)kind;
     syslog(LOG_INFO, "Header: %s: %s", key, value ? value : "");
     return MHD_YES;
+}
+
+/* Cleanup callback: called when a request is fully finished or interrupted */
+static void
+request_completed(void *cls, struct MHD_Connection *connection,
+                  void **con_cls, enum MHD_RequestTerminationCode toe)
+{
+    struct connection_info_struct *ci = *con_cls;
+    (void)cls; (void)connection; (void)toe;
+
+    if (!ci) return;
+
+    if (ci->post_processor) MHD_destroy_post_processor(ci->post_processor);
+    if (ci->fp) fclose(ci->fp);
+    free(ci);
+    *con_cls = NULL;
 }
 
 // HTTP request handler for libmicrohttpd
@@ -193,9 +218,20 @@ int main(int argc, char **argv) {
     const char *socket_path = "/tmp/upload_manager.sock";
     int listen_fd = -1;
 
+    /* Setup signal handling for graceful exit */
+    struct sigaction sa;
+    sa.sa_handler = sig_handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
+
     openlog("upload_manager", LOG_PID, LOG_USER);
     /* Global init is required once per process */
-    curl_global_init(CURL_GLOBAL_ALL);
+    if (curl_global_init(CURL_GLOBAL_ALL) != CURLE_OK) {
+        syslog(LOG_ERR, "Failed to initialize libcurl");
+        return 1;
+    }
 
     for (int i = 1; i < argc; ++i) {
         if ((strcmp(argv[i], "--socket") == 0 || strcmp(argv[i], "-s") == 0) && i + 1 < argc) {
@@ -230,6 +266,7 @@ int main(int argc, char **argv) {
     daemon = MHD_start_daemon(MHD_USE_EPOLL_INTERNALLY, 0, NULL, NULL,
                               request_handler, NULL,
                               MHD_OPTION_LISTEN_SOCKET, listen_fd,
+                              MHD_OPTION_NOTIFY_COMPLETED, request_completed, NULL,
                               MHD_OPTION_END);
 
     if (NULL == daemon) {
@@ -240,7 +277,11 @@ int main(int argc, char **argv) {
 
     syslog(LOG_INFO, "Listening on unix socket %s", socket_path);
 
-    pause(); // wait for signals
+    while (keep_running) {
+        pause(); // Wait for any signal to be caught
+    }
+
+    syslog(LOG_INFO, "Shutting down...");
     MHD_stop_daemon(daemon);
     close(listen_fd);
     curl_global_cleanup();

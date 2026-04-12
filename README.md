@@ -1,47 +1,8 @@
-# FastAPI Authentication Service
-
-A lightweight REST API for user authentication using FastAPI with cookie-based session management.
-
-## Overview
-
-This API provides secure authentication endpoints for managing user login, logout, and session verification using httponly cookies.
-
-## Features
-
-- **FastAPI** - High-performance async Python web framework
-- **Cookie-based Authentication** - Secure session management with httponly cookies
-- **Automatic Session Management** - In-memory session storage
-- **Health Check Endpoint** - API status monitoring
-
-## Installation
-
-### Prerequisites
-
-- Python 3.7+
-- pip
-
-### Install Dependencies
-
-```bash
-pip install fastapi uvicorn
-```
-
-## Running the API
-
-Start the server:
-
-```bash
-python python/auth.py
-```
-
-The API will be available at: **http://127.0.0.1:8000**
-
-## API Endpoints
 # File Upload Project (FastAPI + C helper)
 
-This repository contains a FastAPI authentication service plus a C-based upload helper and example lighttpd configurations.
+This project implements a secure file upload pipeline using a FastAPI authentication backend, a C-based upload manager (libmicrohttpd), and Lighttpd as a front-end proxy.
 
-Project layout (concise):
+## Project Structure
 
 ```
 README.md
